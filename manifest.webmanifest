@@ -1,0 +1,1 @@
+{"name": "Sömnlabbet", "short_name": "Sömnlabbet", "start_url": "./", "display": "standalone", "background_color": "#eef0f8", "theme_color": "#2b2f6b", "lang": "sv", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}

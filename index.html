@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sömnlabbet – skärm, koffein och sömn</title>
+  <meta name="description" content="Bygg din kväll och se hur skärm, energidryck, träning och läxor påverkar när du somnar. Sömncykeln, melatonin, koffeinets halveringstid och sömnbrist.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#2b2f6b">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script></head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Sömnlabbet</h1>
+      <p class="lead">Varför är det så svårt att somna en skolkväll – och så lätt att sova till lunch på helgen? Testa din kväll i en modell och se vad som händer.</p>
+      <div class="stations">
+        <button class="station" data-go="kvall" type="button"><span class="emoji" aria-hidden="true">🌙</span><b>1. Kvällsmodellen</b><small>flytta saker på kvällen – gissa först, se sen</small><i id="star-kvall"></i></button>
+        <button class="station" data-go="cykel" type="button"><span class="emoji" aria-hidden="true">〰️</span><b>2. Sömncykeln</b><small>djupsömn, REM och varför tonåringar blir trötta senare</small><i id="star-cykel"></i></button>
+        <button class="station" data-go="koffein" type="button"><span class="emoji" aria-hidden="true">🥤</span><b>3. Koffeinkurvan</b><small>hur mycket finns kvar vid läggdags?</small><i id="star-koffein"></i></button>
+        <button class="station" data-go="brist" type="button"><span class="emoji" aria-hidden="true">🔋</span><b>4. Sömnbrist</b><small>minne, humör och träning efter för lite sömn</small><i id="star-brist"></i></button>
+        <button class="station" data-go="plan" type="button"><span class="emoji" aria-hidden="true">🗓️</span><b>5. Planera kvällen</b><small>allt ska hinnas – och sömnen också. Få poäng.</small><i id="star-plan"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="emoji" aria-hidden="true">📝</span><b>Slutquiz</b><small>åtta blandade frågor</small><i id="star-quiz"></i></button>
+      </div>
+      <p class="fine">Appen visar en <b>förenklad modell</b> och allmänna fakta – inga medicinska råd. Sover du dåligt länge: prata med skolsköterskan eller läs på <a href="https://www.1177.se/" target="_blank" rel="noopener">1177.se</a> och <a href="https://www.umo.se/" target="_blank" rel="noopener">umo.se</a>.</p>
+      <div class="row"><button class="secondary" data-go="info" type="button">För läraren</button></div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</p>
+    </section>
+
+    <!-- Station 1: the evening model, predict then see -->
+    <section class="screen" id="kvall" hidden>
+      <h2>Kvällsmodellen <span class="count" id="k-count"></span></h2>
+      <div class="dots" id="k-dots" aria-hidden="true"></div>
+      <div class="task card" id="k-task"></div>
+      <div class="lab">
+        <div class="lab-tl" id="k-tl"></div>
+        <div class="lab-side" id="k-side"></div>
+      </div>
+      <div id="k-end"></div>
+    </section>
+
+    <!-- Station 2: the sleep cycle and melatonin -->
+    <section class="screen" id="cykel" hidden>
+      <h2>Sömncykeln <span class="count" id="c-count"></span></h2>
+      <div class="dots" id="c-dots" aria-hidden="true"></div>
+      <div class="card">
+        <div class="chartwrap" id="c-chartwrap"><svg id="c-chart" viewBox="0 0 640 230" role="img" aria-label="Schematisk bild av en natts sömn"></svg><div class="regions" id="c-regions" hidden></div></div>
+        <div class="sliders">
+          <label>Somnar <output id="c-s-out"></output><input type="range" id="c-s" min="1290" max="1500" step="5" value="1380"></label>
+          <label>Väckarklockan <output id="c-w-out"></output><input type="range" id="c-w" min="1740" max="1980" step="5" value="1845"></label>
+        </div>
+        <p class="readout" id="c-read" aria-live="polite"></p>
+      </div>
+      <div class="task card" id="c-task"></div>
+      <details class="card more" id="c-mel">
+        <summary>Melatonin – varför blir tonåringar trötta senare?</summary>
+        <div class="row" role="group" aria-label="Välj ålder"><button type="button" class="pill" data-mel="barn" aria-pressed="false">Barn, ca 10 år</button><button type="button" class="pill" data-mel="ton" aria-pressed="true">Tonåring</button></div>
+        <svg id="c-mel-chart" viewBox="0 0 640 170" role="img" aria-label="Schematisk kurva över melatonin under kväll och natt"></svg>
+        <p id="c-mel-text"></p>
+      </details>
+      <div id="c-end"></div>
+    </section>
+
+    <!-- Station 3: caffeine's half-life -->
+    <section class="screen" id="koffein" hidden>
+      <h2>Koffeinkurvan <span class="count" id="f-count"></span></h2>
+      <div class="dots" id="f-dots" aria-hidden="true"></div>
+      <div class="card">
+        <div class="row" role="group" aria-label="Välj dryck" id="f-drinks"></div>
+        <svg id="f-chart" viewBox="0 0 640 250" role="img" aria-label="Kurva över koffein i kroppen"></svg>
+        <div class="sliders">
+          <label>Dricker kl <output id="f-t-out"></output><input type="range" id="f-t" min="600" max="1320" step="30" value="960"></label>
+          <label>Halveringstid <output id="f-h-out"></output><input type="range" id="f-h" min="3" max="7" step="0.5" value="5"></label>
+          <label>Läggdags <output id="f-b-out"></output><input type="range" id="f-b" min="1260" max="1470" step="15" value="1350"></label>
+        </div>
+        <p class="readout" id="f-read" aria-live="polite"></p>
+      </div>
+      <div class="task card" id="f-task"></div>
+      <div id="f-end"></div>
+    </section>
+
+    <!-- Station 4: what too little sleep does -->
+    <section class="screen" id="brist" hidden>
+      <h2>Sömnbrist <span class="count" id="b-count"></span></h2>
+      <div class="dots" id="b-dots" aria-hidden="true"></div>
+      <div class="card">
+        <label class="wide">Du sover <output id="b-h-out"></output> per natt, måndag–fredag<input type="range" id="b-h" min="5" max="10" step="0.5" value="7"></label>
+        <div class="week" id="b-week" aria-hidden="true"></div>
+        <p class="readout" id="b-read" aria-live="polite"></p>
+      </div>
+      <div class="task card" id="b-task"></div>
+      <div id="b-end"></div>
+    </section>
+
+    <!-- Station 5: plan a good evening, with a score -->
+    <section class="screen" id="plan" hidden>
+      <h2>Planera kvällen <span class="count" id="p-count"></span></h2>
+      <div class="dots" id="p-dots" aria-hidden="true"></div>
+      <div class="task card" id="p-task"></div>
+      <div class="lab">
+        <div class="lab-tl" id="p-tl"></div>
+        <div class="lab-side" id="p-side"></div>
+      </div>
+      <div id="p-end"></div>
+    </section>
+
+    <!-- The quiz: core.js fills it from BANK in app.js -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutquiz <span class="count" id="q-count"></span></h2>
+      <p class="question" id="q-text"></p>
+      <div class="choices" id="q-choices"></div>
+      <p class="feedback" id="q-fb" aria-live="assertive"></p>
+      <button class="primary" id="q-next" type="button" hidden>Nästa fråga</button>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <p>Sömnlabbet kopplar elevernas egna kvällar – skärm, gaming, energidryck, träning, läxor – till biologin bakom sömnen. Eleverna utforskar en förenklad modell, gissar först och ser sedan vad som händer.</p>
+      <h3>Lgr22, centralt innehåll</h3>
+      <ul>
+        <li><b>BI.7-9.2.3</b> Hur den psykiska och fysiska hälsan påverkas av levnadsförhållanden, kost, sömn, motion, stress och beroendeframkallande medel samt hur hälsoproblem kan begränsas på individ- och samhällsnivå.</li>
+        <li><b>BI.7-9.2.1</b> Kroppens celler samt några organ och organsystem och deras uppbyggnad, funktion och samverkan. (Hjärnan, sömnens stadier och hormonet melatonin.)</li>
+        <li><b>IDH.7-9.3.1</b> Planering och genomförande av olika aktiviteter utifrån hur de påverkar olika aspekter av fysisk förmåga och olika aspekter av hälsa.</li>
+        <li><b>IDH.7-9.3.5</b> Samtal om upplevelser av olika aktiviteter och värdering av hur de påverkar olika aspekter av fysisk förmåga och olika aspekter av hälsa.</li>
+      </ul>
+      <h3>Så kan du använda appen på en lektion</h3>
+      <ol>
+        <li>Starta med station 1 på tavlan: låt klassen gissa högt innan ni flyttar energidrycken eller mobilen.</li>
+        <li>Eleverna gör station 2–4 i par (10–15 min) och skriver ner en sak som förvånade dem.</li>
+        <li>Avsluta med station 5: jämför poäng och diskutera – vad är realistiskt en vanlig tisdag, och vad är modellen för enkel för?</li>
+      </ol>
+      <h3>Om modellen och fakta</h3>
+      <p>Kvällsmodellen är medvetet förenklad: den lägger till minuter för koffein som finns kvar, skärm och hård träning sista timmen och mobilen i sängen. Riktiga kroppar varierar mycket. Fakta: de flesta från 13 år sover 8–10 timmar per dygn (1177). Koffeinets halveringstid hos vuxna är 3–7 timmar; Livsmedelsverket råder ungdomar under 16 år att inte få i sig mer än 70 mg koffein per dag (rapport L 2026 nr 05). Det finns ingen lag om åldersgräns för energidryck i Sverige, men en frivillig överenskommelse i dagligvaruhandeln om att inte sälja till den som är under 15 år.</p>
+      <p>Källor: <a href="https://www.1177.se/" target="_blank" rel="noopener">1177.se</a> (barns sömn i olika åldrar), <a href="https://www.livsmedelsverket.se/" target="_blank" rel="noopener">livsmedelsverket.se</a> (koffein till barn och ungdomar), <a href="https://www.umo.se/" target="_blank" rel="noopener">umo.se</a>.</p>
+      <p class="fine">Ingen inloggning, inga personuppgifter. Stjärnor och ljudval sparas bara på enheten.</p>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
